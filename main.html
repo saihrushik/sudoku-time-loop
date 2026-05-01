@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sudoku: Time Loop</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1f2937, #020617);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      color: #facc15;
+    }
+
+    .subtitle {
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+
+    .top-panel {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      flex: 1;
+      min-width: 150px;
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-label {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .timer-warning {
+      color: #fb7185;
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .board-wrapper {
+      display: flex;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .sudoku-board {
+      display: grid;
+      grid-template-columns: repeat(9, 48px);
+      grid-template-rows: repeat(9, 48px);
+      border: 4px solid #facc15;
+      background: #f8fafc;
+    }
+
+    .cell {
+      width: 48px;
+      height: 48px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: bold;
+      border: 1px solid #64748b;
+      outline: none;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .cell:nth-child(3n) {
+      border-right: 3px solid #0f172a;
+    }
+
+    .cell:nth-child(9n) {
+      border-right: none;
+    }
+
+    .cell:nth-child(n+19):nth-child(-n+27),
+    .cell:nth-child(n+46):nth-child(-n+54) {
+      border-bottom: 3px solid #0f172a;
+    }
+
+    .fixed {
+      background: #fde68a;
+      color: #111827;
+      cursor: not-allowed;
+    }
+
+    .wrong {
+      background: #fecaca;
+      color: #991b1b;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      background: #facc15;
+      color: #111827;
+      transition: 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      background: #fde047;
+    }
+
+    button.secondary {
+      background: #334155;
+      color: white;
+    }
+
+    button.secondary:hover {
+      background: #475569;
+    }
+
+    .message {
+      min-height: 26px;
+      margin-top: 14px;
+      color: #facc15;
+      font-weight: bold;
+    }
+
+    .selection-screen {
+      display: none;
+      background: rgba(2, 6, 23, 0.95);
+      border-radius: 16px;
+      border: 1px solid #475569;
+      padding: 22px;
+      margin-top: 20px;
+    }
+
+    .number-options {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0;
+    }
+
+    .number-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #1e293b;
+      color: white;
+      border: 2px solid #475569;
+    }
+
+    .number-btn.selected {
+      background: #facc15;
+      color: #111827;
+      border-color: #fef08a;
+    }
+
+    .game-area.hidden {
+      display: none;
+    }
+
+    @media (max-width: 550px) {
+      .sudoku-board {
+        grid-template-columns: repeat(9, 34px);
+        grid-template-rows: repeat(9, 34px);
+      }
+
+      .cell {
+        width: 34px;
+        height: 34px;
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <h1>Sudoku: Time Loop</h1>
+    <p class="subtitle">Solve before time runs out. When the clock dies, the puzzle mutates.</p>
+
+    <div class="game-area" id="gameArea">
+      <div class="top-panel">
+        <div class="stat-card">
+          <div class="stat-label">Level</div>
+          <div class="stat-value" id="levelDisplay">1</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Timer</div>
+          <div class="stat-value" id="timerDisplay">03:00</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Allowed Clues</div>
+          <div class="stat-value" id="allowedDisplay">All</div>
+        </div>
+      </div>
+
+      <div class="board-wrapper">
+        <div class="sudoku-board" id="board"></div>
+      </div>
+
+      <div class="controls">
+        <button onclick="checkPuzzle()">Check Puzzle</button>
+        <button class="secondary" onclick="resetCurrentLevel()">Reset Puzzle</button>
+        <button class="secondary" onclick="newGame()">New Game</button>
+      </div>
+
+      <div class="message" id="message"></div>
+    </div>
+
+    <div class="selection-screen" id="selectionScreen">
+      <h2>Choose Numbers for Next Puzzle</h2>
+      <p>Select up to <strong>7 numbers</strong>. More selected numbers = easier puzzle.</p>
+
+      <div class="number-options" id="numberOptions"></div>
+
+      <button onclick="startNextLevel()">Start Next Level</button>
+
+      <div class="message" id="selectionMessage"></div>
+    </div>
+  </div>
+
+  <script>
+    const solvedBoards = [
+      [
+        [5,3,4,6,7,8,9,1,2],
+        [6,7,2,1,9,5,3,4,8],
+        [1,9,8,3,4,2,5,6,7],
+        [8,5,9,7,6,1,4,2,3],
+        [4,2,6,8,5,3,7,9,1],
+        [7,1,3,9,2,4,8,5,6],
+        [9,6,1,5,3,7,2,8,4],
+        [2,8,7,4,1,9,6,3,5],
+        [3,4,5,2,8,6,1,7,9]
+      ],
+      [
+        [8,2,7,1,5,4,3,9,6],
+        [9,6,5,3,2,7,1,4,8],
+        [3,4,1,6,8,9,7,5,2],
+        [5,9,3,4,6,8,2,7,1],
+        [4,7,2,5,1,3,6,8,9],
+        [6,1,8,9,7,2,4,3,5],
+        [7,8,6,2,3,5,9,1,4],
+        [1,5,4,7,9,6,8,2,3],
+        [2,3,9,8,4,1,5,6,7]
+      ],
+      [
+        [1,5,2,4,8,9,3,7,6],
+        [7,3,9,2,5,6,8,4,1],
+        [4,6,8,3,7,1,2,9,5],
+        [3,8,7,1,2,4,6,5,9],
+        [5,9,1,7,6,3,4,2,8],
+        [2,4,6,8,9,5,7,1,3],
+        [9,1,4,6,3,7,5,8,2],
+        [6,2,5,9,4,8,1,3,7],
+        [8,7,3,5,1,2,9,6,4]
+      ]
+    ];
+
+    let level = 1;
+    let currentSolution = [];
+    let currentPuzzle = [];
+    let allowedNumbers = [1,2,3,4,5,6,7,8,9];
+    let selectedNumbers = [];
+    let timer = 600;
+    let timerInterval = null;
+
+    const board = document.getElementById("board");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const levelDisplay = document.getElementById("levelDisplay");
+    const allowedDisplay = document.getElementById("allowedDisplay");
+    const message = document.getElementById("message");
+    const gameArea = document.getElementById("gameArea");
+    const selectionScreen = document.getElementById("selectionScreen");
+    const numberOptions = document.getElementById("numberOptions");
+    const selectionMessage = document.getElementById("selectionMessage");
+
+    function deepCopy(board) {
+      return board.map(row => [...row]);
+    }
+
+    function shuffleArray(array) {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getRandomSolution() {
+      const base = deepCopy(solvedBoards[Math.floor(Math.random() * solvedBoards.length)]);
+      return randomizeBoard(base);
+    }
+
+    function randomizeBoard(board) {
+      const nums = shuffleArray([1,2,3,4,5,6,7,8,9]);
+      const map = {};
+
+      for (let i = 1; i <= 9; i++) {
+        map[i] = nums[i - 1];
+      }
+
+      return board.map(row => row.map(num => map[num]));
+    }
+
+    function createPuzzleFromSolution(solution, allowed) {
+      const puzzle = Array.from({ length: 9 }, () => Array(9).fill(0));
+
+      for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+          const value = solution[row][col];
+          const chance = Math.random();
+
+          if (allowed.includes(value) && chance < getRevealChance()) {
+            puzzle[row][col] = value;
+          }
+        }
+      }
+
+      ensureMinimumClues(puzzle, solution, allowed);
+      return puzzle;
+    }
+
+    function getRevealChance() {
+      if (allowedNumbers.length <= 3) return 0.6;
+      if (allowedNumbers.length <= 5) return 0.5;
+      return 0.42;
+    }
+
+    function ensureMinimumClues(puzzle, solution, allowed) {
+      let clueCount = puzzle.flat().filter(num => num !== 0).length;
+      let attempts = 0;
+
+      while (clueCount < 12 && attempts < 300) {
+        const row = Math.floor(Math.random() * 9);
+        const col = Math.floor(Math.random() * 9);
+        const value = solution[row][col];
+
+        if (allowed.includes(value) && puzzle[row][col] === 0) {
+          puzzle[row][col] = value;
+          clueCount++;
+        }
+
+        attempts++;
+      }
+    }
+
+    function renderBoard() {
+      board.innerHTML = "";
+
+      for (let row = 0; row < 9; row++) {
+        for (let col = 0; col < 9; col++) {
+          const input = document.createElement("input");
+          input.classList.add("cell");
+          input.maxLength = 1;
+          input.dataset.row = row;
+          input.dataset.col = col;
+
+          if (currentPuzzle[row][col] !== 0) {
+            input.value = currentPuzzle[row][col];
+            input.disabled = true;
+            input.classList.add("fixed");
+          } else {
+            input.addEventListener("input", handleInput);
+          }
+
+          board.appendChild(input);
+        }
+      }
+    }
+
+    function handleInput(event) {
+      const value = event.target.value;
+      event.target.classList.remove("wrong");
+
+      if (!/^[1-9]$/.test(value)) {
+        event.target.value = "";
+      }
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timer = 600;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        timer--;
+        updateTimerDisplay();
+
+        if (timer <= 0) {
+          clearInterval(timerInterval);
+          timeLoopReset();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timer / 60).toString().padStart(2, "0");
+      const seconds = (timer % 60).toString().padStart(2, "0");
+      timerDisplay.textContent = `${minutes}:${seconds}`;
+
+      if (timer <= 20) {
+        timerDisplay.classList.add("timer-warning");
+      } else {
+        timerDisplay.classList.remove("timer-warning");
+      }
+    }
+
+    function startLevel() {
+      currentSolution = getRandomSolution();
+      currentPuzzle = createPuzzleFromSolution(currentSolution, allowedNumbers);
+      levelDisplay.textContent = level;
+      allowedDisplay.textContent = allowedNumbers.length === 9 ? "All" : allowedNumbers.join(", ");
+      message.textContent = "";
+      renderBoard();
+      startTimer();
+    }
+
+    function timeLoopReset() {
+      message.textContent = "Time loop activated! Your solved numbers helped mutate the next puzzle.";
+
+      const carriedNumbers = collectPlayerProgressNumbers();
+      const mutationNumbers = [...new Set([...allowedNumbers, ...carriedNumbers])].sort((a, b) => a - b);
+
+      currentSolution = getRandomSolution();
+      currentPuzzle = createPuzzleFromSolution(currentSolution, mutationNumbers);
+      allowedNumbers = mutationNumbers;
+
+      levelDisplay.textContent = level;
+      allowedDisplay.textContent = allowedNumbers.length === 9 ? "All" : allowedNumbers.join(", ");
+
+      renderBoard();
+      startTimer();
+    }
+
+    function collectPlayerProgressNumbers() {
+      const cells = document.querySelectorAll(".cell");
+      const progressNumbers = [];
+
+      cells.forEach(cell => {
+        const row = Number(cell.dataset.row);
+        const col = Number(cell.dataset.col);
+        const value = Number(cell.value);
+
+        if (value && value === currentSolution[row][col]) {
+          progressNumbers.push(value);
+        }
+      });
+
+      return progressNumbers;
+    }
+
+    function resetCurrentLevel() {
+      message.textContent = "Puzzle reset. Same level, new chaos.";
+      currentSolution = getRandomSolution();
+      currentPuzzle = createPuzzleFromSolution(currentSolution, allowedNumbers);
+      renderBoard();
+      startTimer();
+    }
+
+    function checkPuzzle() {
+      const cells = document.querySelectorAll(".cell");
+      let complete = true;
+      let correct = true;
+
+      cells.forEach(cell => {
+        const row = Number(cell.dataset.row);
+        const col = Number(cell.dataset.col);
+        const value = Number(cell.value);
+        cell.classList.remove("wrong");
+
+        if (!value) {
+          complete = false;
+        } else if (value !== currentSolution[row][col]) {
+          correct = false;
+          cell.classList.add("wrong");
+        }
+      });
+
+      if (!complete) {
+        message.textContent = "Not finished yet. The grid is judging you silently.";
+        return;
+      }
+
+      if (!correct) {
+        message.textContent = "Some numbers are wrong. Painful, but fixable.";
+        return;
+      }
+
+      clearInterval(timerInterval);
+      message.textContent = "Puzzle completed! Choose numbers for the next level.";
+      showSelectionScreen();
+    }
+
+    function showSelectionScreen() {
+      gameArea.classList.add("hidden");
+      selectionScreen.style.display = "block";
+      selectedNumbers = [];
+      selectionMessage.textContent = "";
+      renderNumberOptions();
+    }
+
+    function renderNumberOptions() {
+      numberOptions.innerHTML = "";
+
+      for (let i = 1; i <= 9; i++) {
+        const btn = document.createElement("button");
+        btn.textContent = i;
+        btn.classList.add("number-btn");
+        btn.onclick = () => toggleNumber(i, btn);
+        numberOptions.appendChild(btn);
+      }
+    }
+
+    function toggleNumber(num, btn) {
+      if (selectedNumbers.includes(num)) {
+        selectedNumbers = selectedNumbers.filter(n => n !== num);
+        btn.classList.remove("selected");
+        selectionMessage.textContent = "";
+        return;
+      }
+
+      if (selectedNumbers.length >= 7) {
+        selectionMessage.textContent = "You can't select more than 7 numbers. Nice try, Sudoku lawyer.";
+        return;
+      }
+
+      selectedNumbers.push(num);
+      btn.classList.add("selected");
+      selectionMessage.textContent = `Selected: ${selectedNumbers.join(", ")}`;
+    }
+
+    function startNextLevel() {
+      if (selectedNumbers.length === 0) {
+        selectionMessage.textContent = "Select at least one number. Don't make the puzzle invisible.";
+        return;
+      }
+
+      allowedNumbers = [...selectedNumbers].sort((a, b) => a - b);
+      level++;
+      selectionScreen.style.display = "none";
+      gameArea.classList.remove("hidden");
+      startLevel();
+    }
+
+    function newGame() {
+      clearInterval(timerInterval);
+      level = 1;
+      allowedNumbers = [1,2,3,4,5,6,7,8,9];
+      selectionScreen.style.display = "none";
+      gameArea.classList.remove("hidden");
+      startLevel();
+    }
+
+    newGame();
+  </script>
+</body>
+</html>
