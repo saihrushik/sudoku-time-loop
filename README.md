@@ -1,20 +1,24 @@
 # Dosa Spot — Luxury Digital Menu
 
-A premium digital menu for **Dosa Spot**, an authentic South Indian tiffin
-restaurant in Jersey City, NJ — presented as **two distinct experiences**
-sharing one reusable component library.
+A premium single-page digital menu for **Dosa Spot**, an authentic South Indian
+tiffin restaurant in Jersey City, NJ.
 
 Built with **Next.js 14 (App Router)**, **TypeScript**, **Tailwind CSS**, and
 **Framer Motion**.
 
-## The two versions
+## The experience
 
-| Route | Version | Idea |
-|-------|---------|------|
-| `/swipe` | **Side-Swipe Menu** | Mobile-first. Swipe horizontally through categories like a deck of premium cards, with directional transitions, a shared-layout pill nav, category progress dots, and a slide-up detail sheet. |
-| `/single` | **Single-Page Menu** | Everything on one page. Sticky glass nav with scroll-spy, a scroll-progress bar, category blocks with elegant separators, and reveal-on-scroll cards. |
+Everything lives on one elegant page (route `/`):
 
-`/` is an elegant chooser between the two.
+- Sticky **glass navigation** with `IntersectionObserver` scroll-spy.
+- A spring-smoothed **scroll-progress bar**.
+- **Category blocks** separated by elegant hairline dividers.
+- **Premium menu cards** that reveal on scroll; best-sellers and chef's picks
+  get a warmer, promoted treatment.
+- Tap any card for the **slide-up detail sheet** — full tags, price(s), spice
+  level, "served with", and add-ons, with drag-to-dismiss.
+- Live **search** across every dish, **skeleton loaders** on first paint, and
+  graceful **empty states**.
 
 ## Design system
 
@@ -47,15 +51,3 @@ npm install
 npm run dev      # http://localhost:3000
 npm run build    # production build
 ```
-
-## Key interactions
-
-- **Swipe pagination** — `drag="x"` with velocity-aware `onDragEnd` +
-  directional `AnimatePresence` panel transitions.
-- **Active-pill glow** — shared `layoutId` slides the gold pill between
-  categories.
-- **Slide-up modal** — spring sheet with backdrop blur and drag-to-dismiss.
-- **Scroll-spy** — `IntersectionObserver` drives the single-page nav; a
-  spring-smoothed progress bar tracks scroll.
-- **Loading** — shimmering skeleton loaders on first paint.
-- **Reveal** — cards fade/rise in with `whileInView` and subtle stagger.
