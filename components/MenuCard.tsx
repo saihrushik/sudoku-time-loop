@@ -3,24 +3,19 @@
 import { motion } from "framer-motion";
 import type { MenuItem } from "@/lib/types";
 import { Price } from "./Price";
-import { Tags } from "./Tags";
-import { SpiceLevel } from "./SpiceLevel";
 
 /**
- * A premium food card. Adapts to the item:
- *  - `featured` items (best-sellers / chef's picks) get a warmer, larger treatment.
- *  - Long names wrap gracefully; empty descriptions collapse without leaving a gap.
+ * A premium food card.
+ *  - Long names wrap gracefully; empty descriptions collapse without a gap.
  *  - Multi-price items render every variant.
  */
 export function MenuCard({
   item,
   onOpen,
-  featured = false,
   index = 0,
 }: {
   item: MenuItem;
   onOpen: (item: MenuItem) => void;
-  featured?: boolean;
   index?: number;
 }) {
   const hasAddOns = !!item.addOns?.length;
@@ -39,11 +34,7 @@ export function MenuCard({
       }}
       whileHover={{ y: -6 }}
       whileTap={{ scale: 0.985 }}
-      className={`group relative flex w-full flex-col overflow-hidden rounded-3xl border text-left shadow-card transition-shadow duration-500 hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60 ${
-        featured
-          ? "border-gold-400/25 bg-gradient-to-br from-espresso-700/70 via-espresso-800/60 to-espresso-900/70"
-          : "border-cream-100/[0.07] bg-espresso-800/45"
-      }`}
+      className="group relative flex w-full flex-col overflow-hidden rounded-3xl border border-cream-100/[0.07] bg-espresso-800/45 text-left shadow-card transition-shadow duration-500 hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400/60"
     >
       {/* soft top glow */}
       <span
@@ -52,20 +43,8 @@ export function MenuCard({
       />
 
       <div className="relative flex flex-1 flex-col p-6">
-        {/* top row: tags */}
-        <div className="mb-3 flex min-h-[24px] items-center justify-between gap-2">
-          <Tags tags={item.tags} />
-          {item.spiceLevel !== undefined && item.spiceLevel > 0 && (
-            <SpiceLevel level={item.spiceLevel} showLabel={false} />
-          )}
-        </div>
-
         {/* name */}
-        <h3
-          className={`font-display font-semibold leading-[1.1] tracking-tight text-cream-50 ${
-            featured ? "text-2xl sm:text-[26px]" : "text-xl"
-          }`}
-        >
+        <h3 className="font-display text-xl font-semibold leading-[1.15] tracking-tight text-cream-50">
           {item.name}
         </h3>
 
@@ -80,8 +59,8 @@ export function MenuCard({
         <div className="flex-1" />
 
         {/* footer: price + affordances */}
-        <div className="mt-5 flex items-end justify-between gap-3">
-          <Price prices={item.prices} size={featured ? "lg" : "md"} />
+        <div className="mt-6 flex items-end justify-between gap-3">
+          <Price prices={item.prices} size="md" />
 
           <span className="flex items-center gap-2">
             {hasAddOns && (

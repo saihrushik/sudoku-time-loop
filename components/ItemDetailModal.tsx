@@ -4,8 +4,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect } from "react";
 import type { MenuItem } from "@/lib/types";
 import { Price } from "./Price";
-import { Tags } from "./Tags";
-import { SpiceLevel } from "./SpiceLevel";
 import { AddOns } from "./AddOns";
 import { restaurant } from "@/lib/menu";
 
@@ -80,8 +78,7 @@ export function ItemDetailModal({
                   className="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-gold-400/10 blur-2xl"
                 />
                 <div className="relative">
-                  <Tags tags={item.tags} variant="full" />
-                  <h2 className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-cream-50 sm:text-4xl">
+                  <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-cream-50 sm:text-4xl">
                     {item.name}
                   </h2>
                   {item.description && (
@@ -89,11 +86,8 @@ export function ItemDetailModal({
                       {item.description}
                     </p>
                   )}
-                  <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <div className="mt-5">
                     <Price prices={item.prices} size="lg" />
-                    {item.spiceLevel !== undefined && (
-                      <SpiceLevel level={item.spiceLevel} />
-                    )}
                   </div>
                 </div>
               </div>

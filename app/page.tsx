@@ -12,8 +12,6 @@ import { EmptyState } from "@/components/EmptyState";
 import { menu, restaurant } from "@/lib/menu";
 import type { MenuItem } from "@/lib/types";
 
-const ease = [0.22, 1, 0.36, 1] as const;
-
 export default function MenuPage() {
   const [loading, setLoading] = useState(true);
   const [activeId, setActiveId] = useState(menu[0].id);
@@ -107,37 +105,7 @@ export default function MenuPage() {
         )}
       </div>
 
-      {/* hero */}
-      {!isSearching && (
-        <section className="mx-auto max-w-6xl px-6 pb-4 pt-16 text-center sm:pt-24">
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease }}
-            className="text-[11px] font-semibold uppercase tracking-[0.32em] text-gold-300/70"
-          >
-            The Menu
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease, delay: 0.05 }}
-            className="mx-auto mt-5 max-w-3xl font-display text-5xl font-semibold leading-[0.98] tracking-tight text-cream-50 sm:text-7xl"
-          >
-            Everything, <span className="text-gradient-gold">on one page.</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease, delay: 0.12 }}
-            className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-cream-100/60"
-          >
-            {restaurant.note}
-          </motion.p>
-        </section>
-      )}
-
-      <main className="mx-auto max-w-6xl px-4 pb-28 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-4 sm:px-6">
         {loading ? (
           <div className="pt-16">
             <div className="mx-auto mb-10 h-10 w-56 animate-pulse rounded-lg bg-cream-100/[0.06]" />
@@ -155,11 +123,10 @@ export default function MenuPage() {
               <p className="mb-4 text-sm text-cream-100/55">
                 Showing matches for “{query}”
               </p>
-              {filteredMenu.map((category, i) => (
+              {filteredMenu.map((category) => (
                 <CategoryBlock
                   key={category.id}
                   category={category}
-                  index={i}
                   onOpen={setSelected}
                 />
               ))}
@@ -174,7 +141,6 @@ export default function MenuPage() {
                     sectionRefs.current[category.id] = el;
                   }}
                   category={category}
-                  index={i}
                   onOpen={setSelected}
                 />
                 {i < menu.length - 1 && (
@@ -191,10 +157,19 @@ export default function MenuPage() {
       </main>
 
       {/* footer */}
-      <footer className="border-t border-cream-100/[0.07] py-14">
+      <footer className="border-t border-cream-100/[0.07] py-16">
         <div className="mx-auto max-w-6xl px-6 text-center">
-          <h3 className="font-display text-2xl text-cream-50">{restaurant.name}</h3>
-          <p className="mt-3 text-sm text-cream-100/50">{restaurant.location}</p>
+          <p className="mx-auto max-w-md text-sm leading-relaxed text-cream-100/55">
+            {restaurant.note}
+          </p>
+          <p className="mx-auto mt-7 max-w-xl font-display text-2xl font-semibold leading-snug text-gradient-gold sm:text-3xl">
+            Please order at the register and take your number.
+          </p>
+          <div className="mx-auto mt-9 h-px w-16 hairline" />
+          <h3 className="mt-8 font-display text-xl text-cream-50">
+            {restaurant.name}
+          </h3>
+          <p className="mt-2 text-sm text-cream-100/50">{restaurant.location}</p>
           <p className="mt-1 text-sm text-cream-100/50">
             <a className="transition hover:text-gold-200" href={`tel:${restaurant.phone}`}>
               {restaurant.phone}

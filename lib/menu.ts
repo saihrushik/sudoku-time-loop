@@ -35,7 +35,6 @@ export const menu: Category[] = [
   {
     id: "dosa-specials",
     name: "Dosa Specials",
-    tagline: "The classics — thin, crisp, golden",
     items: [
       {
         id: "plain-dosa",
@@ -136,7 +135,6 @@ export const menu: Category[] = [
   {
     id: "specialty-dosa",
     name: "Specialty Dosa",
-    tagline: "Cheese, paneer & inventive fillings",
     items: [
       {
         id: "cheese-dosa",
@@ -256,7 +254,6 @@ export const menu: Category[] = [
   {
     id: "rava-dosa",
     name: "Rava Dosa Specials",
-    tagline: "Lacy, semolina-crisp",
     items: [
       {
         id: "plain-rava-dosa",
@@ -304,7 +301,6 @@ export const menu: Category[] = [
   {
     id: "uttapam",
     name: "Uttapam Specials",
-    tagline: "Thick, soft & savoury griddle cakes",
     items: [
       {
         id: "onion-uttapam",
@@ -362,7 +358,6 @@ export const menu: Category[] = [
   {
     id: "idli-vada",
     name: "Idli & Vada",
-    tagline: "Steamed, fried & soul-warming",
     items: [
       {
         id: "idli",
@@ -412,7 +407,6 @@ export const menu: Category[] = [
   {
     id: "thatte-idli",
     name: "Thatte Idli",
-    tagline: "Bengaluru's giant plate idli",
     items: [
       {
         id: "thatte-idli-1",
@@ -433,7 +427,6 @@ export const menu: Category[] = [
   {
     id: "mini-tiffin",
     name: "Mini Tiffin",
-    tagline: "A little of everything",
     items: [
       {
         id: "tiffin-1",
@@ -490,7 +483,6 @@ export const menu: Category[] = [
   {
     id: "combos",
     name: "Combos",
-    tagline: "Idli & vada, paired your way",
     items: [
       {
         id: "combo-1",
@@ -538,7 +530,6 @@ export const menu: Category[] = [
   {
     id: "chats-breads",
     name: "Chats & Breads",
-    tagline: "Street-food snacks",
     items: [
       {
         id: "masala-puri",
@@ -576,7 +567,6 @@ export const menu: Category[] = [
   {
     id: "beverages",
     name: "Beverages",
-    tagline: "Filter coffee & cooling classics",
     items: [
       {
         id: "filter-coffee",
@@ -643,7 +633,6 @@ export const menu: Category[] = [
   {
     id: "desserts",
     name: "Desserts",
-    tagline: "A sweet finish",
     items: [
       {
         id: "gulab-jamun",
